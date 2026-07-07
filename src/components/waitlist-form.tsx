@@ -26,6 +26,7 @@ const fadeUp = {
 };
 
 type FormState = "idle" | "loading" | "success" | "error";
+// umesh
 
 export function WaitlistForm() {
   const [formState, setFormState] = useState<FormState>("idle");
