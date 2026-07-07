@@ -1,35 +1,29 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
   ArrowDown,
   Brain,
-  Check,
   ChevronRight,
   CircleDot,
   Dna,
   HeartPulse,
   LineChart,
-  Lock,
-  Mail,
   Moon,
   Network,
-  Phone,
   ShieldCheck,
   Sparkles,
   Target,
   TrendingDown,
   TrendingUp,
-  User,
   Zap,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { WaitlistForm } from "@/components/waitlist-form";
 
 const fadeUp = {
   initial: { opacity: 0, y: 28 },
@@ -84,57 +78,17 @@ const modules = [
   "AI Coach",
 ];
 
-const roadmap = [
-  ["2026", "AI Coach"],
-  ["2027", "Blood Report Intelligence"],
-  ["2028", "Body Scan, Hair Analysis, Skin Analysis"],
-  ["2029", "Health Score, Longevity Engine"],
-  ["2030", "India's Health Operating System"],
-];
-
-type FormState = "idle" | "loading" | "success" | "error";
+// const roadmap = [
+//   ["2026", "AI Coach"],
+//   ["2027", "Blood Report Intelligence"],
+//   ["2028", "Body Scan, Hair Analysis, Skin Analysis"],
+//   ["2029", "Health Score, Longevity Engine"],
+//   ["2030", "India's Health Operating System"],
+// ];
 
 export function LandingPage() {
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 0.35], [0, -80]);
-  const [formState, setFormState] = useState<FormState>("idle");
-  const [message, setMessage] = useState("");
-
-  async function submitWaitlist(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormState("loading");
-    setMessage("");
-
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const payload = Object.fromEntries(formData.entries());
-
-    try {
-      const response = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = (await response.json()) as { message?: string };
-
-      if (!response.ok) {
-        throw new Error(data.message ?? "Unable to join the waitlist.");
-      }
-
-      setFormState("success");
-      setMessage(data.message ?? "You're on the founding community list.");
-      form.reset();
-    } catch (error) {
-      setFormState("error");
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.",
-      );
-    }
-  }
-
   const currentYear = useMemo(() => new Date().getFullYear(), []);
 
   return (
@@ -314,7 +268,7 @@ export function LandingPage() {
           ))}
         </motion.div>
       </Section>
-
+{/* 
       <Section eyebrow="Future vision">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <motion.div {...fadeUp}>
@@ -338,7 +292,7 @@ export function LandingPage() {
             ))}
           </div>
         </div>
-      </Section>
+      </Section> */}
 
       <Section id="waitlist" eyebrow="Founding community">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1fr] lg:items-start">
@@ -351,88 +305,7 @@ export function LandingPage() {
               health in India.
             </p>
           </motion.div>
-          <motion.form
-            {...fadeUp}
-            onSubmit={submitWaitlist}
-            className="rounded-lg border border-border bg-surface/80 p-5 shadow-panel sm:p-7"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="space-y-2">
-                <span className="text-sm text-muted">Name</span>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <Input name="name" required className="pl-10" placeholder="Your name" />
-                </div>
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm text-muted">Email</span>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <Input
-                    name="email"
-                    type="email"
-                    required
-                    className="pl-10"
-                    placeholder="you@example.com"
-                  />
-                </div>
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm text-muted">Phone</span>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                  <Input
-                    name="phone"
-                    type="tel"
-                    required
-                    className="pl-10"
-                    placeholder="+91"
-                  />
-                </div>
-              </label>
-              <label className="space-y-2">
-                <span className="text-sm text-muted">Primary Health Goal</span>
-                <Select name="goal" required defaultValue="">
-                  <option value="" disabled>
-                    Select a goal
-                  </option>
-                  <option>Lose weight</option>
-                  <option>Improve sleep</option>
-                  <option>Build strength</option>
-                  <option>Manage stress</option>
-                  <option>Understand reports</option>
-                  <option>Improve overall health</option>
-                </Select>
-              </label>
-            </div>
-            <Button
-              type="submit"
-              className="mt-6 w-full"
-              disabled={formState === "loading"}
-            >
-              {formState === "loading" ? "Joining..." : "Join Waitlist"}
-              {formState === "success" ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <ChevronRight className="h-4 w-4" />
-              )}
-            </Button>
-            {message ? (
-              <p
-                className={`mt-4 text-sm ${
-                  formState === "error" ? "text-red-300" : "text-accent"
-                }`}
-                role="status"
-              >
-                {message}
-              </p>
-            ) : null}
-            <p className="mt-5 flex items-center gap-2 text-xs leading-5 text-muted">
-              <Lock className="h-3.5 w-3.5" />
-              Your details are used only for FitNum launch access and product
-              research.
-            </p>
-          </motion.form>
+          <WaitlistForm />
         </div>
       </Section>
 
