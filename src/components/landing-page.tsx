@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   Activity,
+  AlertTriangle,
   ArrowDown,
   Brain,
   Check,
@@ -20,6 +21,8 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  TrendingDown,
+  TrendingUp,
   User,
   Zap,
 } from "lucide-react";
@@ -42,6 +45,13 @@ const lifeReasons = [
   ["Burnout", "I forgot to take care of myself.", Moon],
   ["Weight Gain", "I wanted my health back.", Activity],
   ["Better Lifestyle", "I wanted to live longer.", ShieldCheck],
+];
+
+const problemSignals = [
+  ["Sleep debt", "5h 12m", "quietly declining", Moon, "from-white/10 to-white/[0.02]"],
+  ["Stress load", "High", "building up", Brain, "from-red-400/16 to-white/[0.02]"],
+  ["Blood sugar", "132", "needs attention", Activity, "from-accent/16 to-white/[0.02]"],
+  ["Confidence", "Low", "recoverable", Target, "from-white/10 to-accent/[0.06]"],
 ];
 
 const workflow = [
@@ -174,16 +184,13 @@ export function LandingPage() {
       </section>
 
       <Section id="problem" eyebrow="Preventive health">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-          <motion.h2
-            {...fadeUp}
-            className="font-heading text-4xl font-semibold leading-tight text-balance sm:text-5xl"
-          >
-            Health doesn&apos;t break overnight.
-            <span className="block text-white/58">It changes silently.</span>
-          </motion.h2>
-          <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }}>
-            <p className="max-w-2xl text-lg leading-8 text-muted">
+        <div className="grid gap-12 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
+          <motion.div {...fadeUp}>
+            <h2 className="font-heading text-4xl font-semibold leading-tight text-balance sm:text-5xl">
+              Health doesn&apos;t break overnight.
+              <span className="block text-white/58">It changes silently.</span>
+            </h2>
+            <p className="mt-7 max-w-2xl text-lg leading-8 text-muted">
               Most people only start caring about their health after something
               goes wrong. Weight gain. Hair loss. Poor sleep. Stress. Diabetes.
               Burnout. High blood pressure. Anxiety. Low confidence.
@@ -192,7 +199,25 @@ export function LandingPage() {
               FitNum helps people understand their body before small problems
               become bigger ones.
             </p>
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {["Notice", "Understand", "Improve"].map((step, index) => (
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{ delay: 0.12 + index * 0.08, duration: 0.55 }}
+                  className="rounded-lg border border-border bg-white/[0.035] px-4 py-3"
+                >
+                  <div className="text-xs uppercase tracking-[0.18em] text-accent/80">
+                    0{index + 1}
+                  </div>
+                  <div className="mt-2 font-heading text-lg text-white">{step}</div>
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
+          <ProblemSignalVisual />
         </div>
       </Section>
 
@@ -535,5 +560,139 @@ function HealthInterface() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ProblemSignalVisual() {
+  return (
+    <motion.div
+      {...fadeUp}
+      transition={{ ...fadeUp.transition, delay: 0.12 }}
+      className="relative min-h-[560px] overflow-hidden rounded-[28px] border border-border bg-[#090909] p-5 shadow-panel sm:p-6"
+    >
+      <motion.div
+        className="absolute left-0 right-0 top-0 h-px bg-accent/70 shadow-glow"
+        animate={{ y: [0, 520, 0], opacity: [0.2, 0.9, 0.2] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <div className="grid-fade absolute inset-0 opacity-45" />
+      <div className="absolute inset-x-8 top-16 h-56 rounded-full border border-accent/10 bg-accent/[0.035] blur-3xl" />
+
+      <div className="relative flex items-center justify-between rounded-lg border border-border bg-white/[0.035] px-4 py-3">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-muted">
+            Silent drift monitor
+          </div>
+          <div className="mt-1 font-heading text-xl font-semibold text-white">
+            Early signals detected
+          </div>
+        </div>
+        <motion.div
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/25 bg-accent/10 text-accent"
+          animate={{ scale: [1, 1.08, 1], opacity: [0.75, 1, 0.75] }}
+          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <AlertTriangle className="h-5 w-5" />
+        </motion.div>
+      </div>
+
+      <div className="relative mt-5 grid gap-3 sm:grid-cols-2">
+        {problemSignals.map(([label, value, note, Icon, gradient], index) => (
+          <motion.div
+            key={label as string}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
+            whileHover={{ y: -4, borderColor: "rgba(0,229,168,0.35)" }}
+            transition={{ delay: index * 0.06, duration: 0.6 }}
+            className={`rounded-lg border border-border bg-gradient-to-br ${gradient as string} p-4 backdrop-blur`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm text-muted">
+                <Icon className="h-4 w-4 text-accent" />
+                {label as string}
+              </div>
+              {index % 2 === 0 ? (
+                <TrendingDown className="h-4 w-4 text-red-300" />
+              ) : (
+                <TrendingUp className="h-4 w-4 text-accent" />
+              )}
+            </div>
+            <div className="mt-5 font-heading text-3xl font-semibold text-white">
+              {value as string}
+            </div>
+            <div className="mt-2 text-sm text-muted">{note as string}</div>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="relative mt-5 rounded-lg border border-border bg-black/40 p-5">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <div>
+            <div className="font-heading text-lg font-semibold">Pattern timeline</div>
+            <div className="mt-1 text-sm text-muted">Small changes, seen earlier.</div>
+          </div>
+          <div className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs text-accent">
+            AI watching
+          </div>
+        </div>
+        <div className="relative h-32 overflow-hidden rounded-lg border border-border bg-white/[0.025]">
+          <div className="absolute inset-0 grid grid-cols-6">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <span key={index} className="border-r border-white/[0.04]" />
+            ))}
+          </div>
+          <svg
+            className="absolute inset-0 h-full w-full"
+            viewBox="0 0 520 128"
+            aria-hidden="true"
+          >
+            <motion.path
+              d="M 0 78 C 70 68, 92 92, 138 82 S 210 28, 272 52 S 350 116, 420 76 S 486 46, 520 58"
+              fill="none"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="2"
+              strokeDasharray="8 8"
+              initial={{ pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.5, ease: "easeInOut" }}
+            />
+            <motion.path
+              d="M 0 94 C 64 88, 96 78, 144 72 S 214 66, 272 54 S 362 48, 420 39 S 486 34, 520 28"
+              fill="none"
+              stroke="#00E5A8"
+              strokeWidth="3"
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.7, delay: 0.25, ease: "easeInOut" }}
+            />
+          </svg>
+          <motion.div
+            className="absolute bottom-0 top-0 w-16 bg-gradient-to-r from-transparent via-accent/10 to-transparent"
+            animate={{ x: [-80, 560] }}
+            transition={{ duration: 4.8, repeat: Infinity, ease: "linear" }}
+          />
+        </div>
+      </div>
+
+      <motion.div
+        className="relative mt-5 rounded-lg border border-accent/20 bg-accent/10 p-4"
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ delay: 0.3, duration: 0.6 }}
+      >
+        <div className="flex items-center gap-2 text-sm font-medium text-accent">
+          <Sparkles className="h-4 w-4" />
+          FitNum insight
+        </div>
+        <p className="mt-2 text-sm leading-6 text-white/82">
+          Your health story is visible before it becomes urgent. Better data
+          makes earlier action possible.
+        </p>
+      </motion.div>
+    </motion.div>
   );
 }

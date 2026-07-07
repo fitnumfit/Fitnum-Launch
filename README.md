@@ -13,6 +13,20 @@ Open `http://localhost:3000`.
 
 ## Supabase Waitlist
 
+You need to provide these Vercel environment variables:
+
+```bash
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_WAITLIST_TABLE=waitlist
+```
+
+Where to find them in Supabase:
+
+- `SUPABASE_URL`: Supabase dashboard, Project Settings, API, Project URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: Supabase dashboard, Project Settings, API, service role key. Keep this secret and add it only in Vercel environment variables or `.env.local`.
+- `SUPABASE_WAITLIST_TABLE`: the table name. Use `waitlist` unless you change the API route.
+
 Create a Supabase table with fields that match the API payload:
 
 ```sql
@@ -27,11 +41,21 @@ create table waitlist (
 );
 ```
 
-Then copy `.env.example` to `.env.local` and add:
+Optional but recommended if you create the table in a locked-down project:
+
+```sql
+alter table waitlist enable row level security;
+```
+
+The app writes through the server API route using the service role key, so browser users do not need direct table insert permissions.
+
+For local development, copy `.env.example` to `.env.local` and add:
 
 ```bash
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 SUPABASE_WAITLIST_TABLE=waitlist
 ```
+
+For Vercel, add the same variables in Project Settings, Environment Variables, then redeploy.
 # Fitnum-Launch
