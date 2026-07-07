@@ -1,88 +1,67 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-type WaitlistPayload = {
-  name?: unknown;
-  email?: unknown;
-  phone?: unknown;
-  goal?: unknown;
-};
+const supabase = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  {
+    auth: {
+      persistSession: false,
+    },
+  }
+);
 
-function readString(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-export async function POST(request: Request) {
-  let payload: WaitlistPayload;
-
+export async function POST(req: Request) {
   try {
-    payload = (await request.json()) as WaitlistPayload;
-  } catch {
-    return NextResponse.json(
-      { message: "Please submit a valid waitlist form." },
-      { status: 400 },
-    );
-  }
+    const body = await req.json();
 
-  const name = readString(payload.name);
-  const email = readString(payload.email).toLowerCase();
-  const phone = readString(payload.phone);
-  const goal = readString(payload.goal);
+    const { name, email, phone, goal } = body;
 
-  if (!name || !email || !phone || !goal) {
-    return NextResponse.json(
-      { message: "Please complete all waitlist fields." },
-      { status: 400 },
-    );
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json(
-      { message: "Please enter a valid email address." },
-      { status: 400 },
-    );
-  }
-
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const table = process.env.SUPABASE_WAITLIST_TABLE ?? "waitlist";
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    return NextResponse.json(
-      {
-        message:
-          "Waitlist storage is not configured yet. Add Supabase env vars to enable signups.",
-      },
-      { status: 503 },
-    );
-  }
-
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false },
-  });
-
-  const { error } = await supabase.from(table).insert({
-    name,
-    email,
-    phone,
-    primary_health_goal: goal,
-    source: "fitnum_launch_page",
-  });
-
-  if (error) {
-    if (error.code === "23505") {
-      return NextResponse.json({
-        message: "You're already on the founding community list.",
-      });
+    if (!name || !email || !phone || !goal) {
+      return NextResponse.json(
+        { message: "All fields are required." },
+        { status: 400 }
+      );
     }
 
+    const { data, error } = await supabase
+      .from(process.env.SUPABASE_WAITLIST_TABLE!)
+      .insert([
+        {
+          name,
+          email,
+          phone,
+          primary_health_goal: goal,
+          source: "fitnum_launch_page",
+        },
+      ])
+      .select();
+
+    if (error) {
+      console.error(error);
+
+      return NextResponse.json(
+        {
+          message: error.message,
+        },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    console.error(err);
+
     return NextResponse.json(
-      { message: "We couldn't save your request yet. Please try again." },
-      { status: 500 },
+      {
+        message: "Internal Server Error",
+      },
+      {
+        status: 500,
+      }
     );
   }
-
-  return NextResponse.json({
-    message: "You're on the founding community list. Welcome to FitNum.",
-  });
 }
