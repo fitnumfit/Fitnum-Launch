@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-export const runtime = "nodejs";
-
 type WaitlistPayload = {
   name?: unknown;
   email?: unknown;
@@ -12,40 +10,6 @@ type WaitlistPayload = {
 
 function readString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
-}
-
-function getSupabaseHint(error: { code?: string; message?: string }) {
-  const message = error.message ?? "";
-
-  if (error.code === "42P01" || message.includes("relation")) {
-    return "Supabase table was not found. Create a table named waitlist or set SUPABASE_WAITLIST_TABLE to your table name.";
-  }
-
-  if (
-    error.code === "42703" ||
-    error.code === "PGRST204" ||
-    message.includes("column")
-  ) {
-    return "Supabase table columns do not match the app. Make sure waitlist has name, email, phone, primary_health_goal, source, and created_at.";
-  }
-
-  if (
-    error.code === "42501" ||
-    message.includes("row-level security") ||
-    message.includes("permission denied")
-  ) {
-    return "Supabase rejected the insert because of permissions or RLS. Use the service_role key for SUPABASE_SERVICE_ROLE_KEY, not the anon key.";
-  }
-
-  if (message.includes("Invalid API key") || message.includes("JWT")) {
-    return "Supabase key is invalid. Use the Project Settings > API service_role key and redeploy Vercel after saving it.";
-  }
-
-  if (error.code === "23502") {
-    return "A required Supabase column is missing a value or has a different name than the app expects.";
-  }
-
-  return "Check Vercel Function Logs for the Supabase error details.";
 }
 
 export async function POST(request: Request) {
@@ -112,20 +76,8 @@ export async function POST(request: Request) {
       });
     }
 
-    console.error("Waitlist Supabase insert failed", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-      table,
-    });
-
     return NextResponse.json(
-      {
-        message: "Waitlist database setup needs attention.",
-        code: error.code,
-        hint: getSupabaseHint(error),
-      },
+      { message: "We couldn't save your request yet. Please try again." },
       { status: 500 },
     );
   }
